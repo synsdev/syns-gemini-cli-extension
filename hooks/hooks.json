@@ -1,0 +1,31 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*", 
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${extensionPath}/scripts/syns-hook.mjs\" start \"gemini cli session\"",
+            "name": "syns-session-start",
+            "description": "Install and authenticate Syns if needed, then pull the current repository.",
+            "timeout": 3600000
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${extensionPath}/scripts/syns-hook.mjs\" push \"gemini cli session\"",
+            "name": "syns-after-agent",
+            "description": "Push the current Syns repository after the agent turn.",
+            "timeout": 120000
+          }
+        ]
+      }
+    ]
+  }
+}
