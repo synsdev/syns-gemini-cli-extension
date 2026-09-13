@@ -1,5 +1,5 @@
 {
   "name": "syns",
-  "version": "0.1.0",
-  "description": "Install and authenticate the Syns CLI, pull on Gemini CLI session start, and push after every agent turn."
+  "version": "0.2.0",
+  "description": "Pull the current Syns repository when a Gemini CLI session starts and sync it after every agent turn."
 }

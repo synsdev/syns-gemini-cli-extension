@@ -6,10 +6,20 @@ A [Gemini CLI](https://github.com/google-gemini/gemini-cli) extension for the [S
 
 | Gemini CLI event | Action |
 |:--|:--|
-| `SessionStart` | Install/authenticate Syns if needed, then `syns pull --if-repo` |
-| `AfterAgent` | `syns push --if-repo -m "<message>"` |
+| `SessionStart` | Installs `syns` if it is missing, then `syns pull --if-repo` |
+| `AfterAgent` | `syns sync --if-repo` — brings in the repository head and publishes everything written in the folder |
 
-`AfterAgent` fires once after the agent finishes a turn. An empty Syns working tree produces no commit.
+`AfterAgent` fires once after the agent finishes a turn. A turn that changed nothing publishes nothing.
+
+Each hook is one command line in `hooks/hooks.json`, with no script behind it. It runs the command a person would run, and only turns the CLI's exit code into Gemini CLI's hook answer:
+
+| `syns` exits | `SessionStart` | `AfterAgent` |
+|:--|:--|:--|
+| `0`: synced, no changes, or not a Syns folder | nothing | nothing |
+| `4`: resolution required | the CLI's instruction, shown as a message | exit `2`: Gemini CLI sends the agent back with the CLI's instruction as a correction turn |
+| anything else: a credential or permission failure, an unreachable server, a validation failure, attention required | a warning with the CLI's own line | a warning with the CLI's own line; the agent is not continued |
+
+Nothing publishes past a moved head until the agent runs `syns resolution continue`. `AfterAgent` sends the agent back every time sync reports a resolution, and the CLI bounds the rounds, ending with attention required.
 
 ## Install
 
@@ -17,30 +27,36 @@ A [Gemini CLI](https://github.com/google-gemini/gemini-cli) extension for the [S
 gemini extensions install https://github.com/synsdev/syns-gemini-cli-extension
 ```
 
-Restart Gemini CLI after installation. On the next startup, the extension:
-
-1. installs the Syns CLI from `https://install.syns.dev/install.sh` when `syns` is missing (macOS and Linux),
-2. locates a newly installed binary by absolute path, so no shell restart is needed,
-3. checks `syns whoami` and, when needed, starts `syns login`, which opens the browser and waits for device authorization,
-4. pulls the current repository and pushes after each completed agent turn.
+Restart Gemini CLI after installation, and sign in once with `syns login`. The extension does not sign in for you. Until you do, each turn warns that authentication is required.
 
 Gemini CLI extensions run with the user's permissions. Review the extension before installing it.
 
+## Provenance
+
+Every publication records who published it. The hooks set `SYNS_INTEGRATION=gemini-cli`, `SYNS_RUN` (the session id) and `SYNS_TRIGGER` (`start` or `finish`). Each is only a default: a value you set in your environment always wins. `SYNS_TASK`, if you set it, is sent alongside.
+
+## Requirements
+
+- Syns CLI 0.3.0 or newer (`syns upgrade`).
+- macOS and Linux. The hook lines are POSIX shell.
+
 ## Behavior contract
 
-- Outside a Syns repository, pull and push are silent successful no-ops through `--if-repo`.
-- Commands run in the hook event's current working directory; automatic pushes use the message `gemini cli session`.
-- Failures are reported as non-blocking system messages; they do not block the agent.
-- A push never starts installation or login. If startup setup did not succeed, it skips silently.
-- Automatic installation supports macOS and Linux; Windows users must install `syns` separately.
-- The extension adds no tools, commands, skills, context, plan sharing, telemetry, or shared adapter layer.
+- Outside a Syns repository both hooks are silent successful no-ops.
+- A successful pull or sync prints nothing.
+- Only a resolution continues the agent; every other failure is a warning.
+- Commands run in the hook event's working directory.
+- `SYNS_PUSH_MESSAGE` is no longer read: `syns sync` takes no commit message.
+- The extension adds no tools, commands, skills, context files, plan sharing, telemetry or adapter layer.
 
 ## Development
 
 ```bash
-node --test test/*.test.mjs
+node --test "test/*.test.mjs"
 gemini extensions validate .
 ```
+
+The tests run each hook line through every POSIX shell on the machine against a stand-in `syns`.
 
 ## License
 
