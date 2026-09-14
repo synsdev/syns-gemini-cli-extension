@@ -19,7 +19,7 @@ Each hook is one command line in `hooks/hooks.json`, with no script behind it. I
 | `4`: resolution required | the CLI's instruction, shown as a message | exit `2`: Gemini CLI sends the agent back with the CLI's instruction as a correction turn |
 | anything else: a credential or permission failure, an unreachable server, a validation failure, attention required | a warning with the CLI's own line | a warning with the CLI's own line; the agent is not continued |
 
-Nothing publishes past a moved head until the agent runs `syns resolution continue`. `AfterAgent` sends the agent back every time sync reports a resolution, and the CLI bounds the rounds, ending with attention required.
+Nothing publishes past a moved head until the agent runs `syns resolution continue`. `AfterAgent` sends the agent back once per turn. If the correction turn ends with the resolution unfinished, the hook warns you instead, and your next prompt starts over.
 
 ## Install
 
