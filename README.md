@@ -15,7 +15,7 @@ Each hook is one command line in `hooks/hooks.json`, with no script behind it. I
 
 | `syns` exits | `SessionStart` | `AfterAgent` |
 |:--|:--|:--|
-| `0`: synced, no changes, or not a Syns folder | nothing | nothing |
+| `0`: synced, no changes, or not a Syns folder | in a Syns folder, one line naming `syns guide`, as `additionalContext` for the model; elsewhere nothing | nothing |
 | `4`: resolution required | the CLI's instruction, shown as a message | exit `2`: Gemini CLI sends the agent back with the CLI's instruction as a correction turn |
 | anything else: a credential or permission failure, an unreachable server, a validation failure, attention required | a warning with the CLI's own line | a warning with the CLI's own line; the agent is not continued |
 
@@ -43,7 +43,7 @@ Every publication records who published it. The hooks set `SYNS_INTEGRATION=gemi
 ## Behavior contract
 
 - Outside a Syns repository both hooks are silent successful no-ops.
-- A successful pull or sync prints nothing.
+- A successful pull or sync prints nothing but, in a Syns folder, one line naming `syns guide` (session start only, and only where the CLI has that command).
 - Only a resolution continues the agent; every other failure is a warning.
 - Commands run in the hook event's working directory.
 - `SYNS_PUSH_MESSAGE` is no longer read: `syns sync` takes no commit message.
