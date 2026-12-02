@@ -24,12 +24,12 @@ Nothing publishes past a moved head until the agent runs `syns resolution contin
 ## Install
 
 ```bash
-gemini extensions install https://github.com/synsdev/syns-gemini-cli-extension
+gemini extensions install https://github.com/synsdev/syns-gemini-cli-extension --consent
 ```
 
 Restart Gemini CLI after installation, and sign in once with `syns login`. The extension does not sign in for you. Until you do, each turn warns that authentication is required.
 
-Gemini CLI extensions run with the user's permissions. Review the extension before installing it.
+`--consent` accepts Gemini CLI's install questions up front, so the line also runs where no one can answer them, such as an agent's shell. Gemini CLI extensions run with the user's permissions. Review the extension before installing it.
 
 ## Provenance
 
